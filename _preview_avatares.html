@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Preview avatares — nuevo estilo</title>
+<style>
+  body { background:#14110f; margin:0; padding:24px; font-family:system-ui,sans-serif; }
+  h1 { color:#d4c8b0; font-size:16px; letter-spacing:2px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:18px; }
+  .cell { width:100%; aspect-ratio:3/4; }
+  .cell svg { width:100%; height:100%; display:block; }
+  button { background:#2a2521; color:#d4c8b0; border:1px solid #5a5448; padding:8px 16px; cursor:pointer; margin-bottom:16px; }
+</style>
+</head>
+<body>
+<h1>PREVIEW AVATARES — ESTILO NUEVO</h1>
+<button onclick="render()">🎲 REGENERAR</button>
+<div class="grid" id="grid"></div>
+
+<!-- helpers mínimos (replican js/data.js) -->
+<script>
+  function randomBetween(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+  function randomChance(p){return Math.random()<p;}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function pickAccessories(){const acc=[];if(randomChance(0.3))acc.push('glasses');if(randomChance(0.25))acc.push('cigarette');if(randomChance(0.15))acc.push('earring');if(randomChance(0.1))acc.push('mole');if(randomChance(0.25))acc.push('beard');if(randomChance(0.12))acc.push('mustache');return acc;}
+  function generateAvatarSeed(){return{bgHue:randomBetween(0,360),faceShape:pick(['round','oval','square','long','triangle']),skinTone:pick(['#d4a584','#c89072','#a87560','#8b5d48','#e8c8a8','#b89878','#9c7e62','#6b4d3a','#c5a07a','#e0bfa0','#a3835f','#7a5840']),shirtColor:pick(['#3a2418','#1a3a18','#3a1818','#181a3a','#4a3018','#2a2a2a','#1f3525','#5a4030']),hairStyle:pick(['short','long','mohawk','bald','messy','slick','curly','topknot','crewcut','frizzy','comb-over']),hairColor:pick(['#0f0f0f','#3a2818','#5a3818','#8a5a28','#c8a058','#a8a8a8','#e8e8e8','#5a2818','#2a1a0a','#c83020','#506050']),eyebrowStyle:pick(['normal','thick','thin','arched','angry','sad','asymmetric']),eyeShape:pick(['normal','small','wide','half-closed','asymmetric']),eyeColor:pick(['#4a3018','#2a4a18','#1a3a5a','#5a3a18','#3a3a3a','#6a4a18']),noseShape:pick(['normal','big','small','crooked','flat','pointy']),mouthShape:pick(['neutral','frown','crooked-smile','open','toothless','rotten','grimace']),accessories:pickAccessories(),asymmetry:randomChance(0.5),forceTraits:{}};}
+</script>
+<script src="js/avatar.js"></script>
+<script>
+  function render(){
+    const grid=document.getElementById('grid');
+    grid.innerHTML='';
+    for(let i=0;i<12;i++){
+      const cell=document.createElement('div');
+      cell.className='cell';
+      const seed=generateAvatarSeed();
+      // viejo a veces → canas + arrugas
+      if(randomChance(0.3)){seed.forceTraits.wrinkles=true;seed.hairColor='#c8c8c8';}
+      renderAvatar({avatarSeed:seed,traumas:[]},cell);
+      grid.appendChild(cell);
+    }
+  }
+  render();
+</script>
+</body>
+</html>

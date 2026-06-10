@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Death Spiral · Crónicas del Fracaso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- SCREEN: INTRO -->
+<section id="screen-intro" class="screen active">
+  <div class="intro-box">
+    <h1 class="title">DEATH<br><span class="amp">&amp;</span><br>SPIRAL</h1>
+    <p class="subtitle">Crónicas del Fracaso Humano</p>
+    <p class="disclaimer">
+      Generador de pobres diablos.<br>
+      Cada partida: un personaje miserable.<br>
+      Cada decisión: un paso más cerca de la tumba.<br>
+      <em>Humor negro. Sin filtros. Sin pedir perdón.</em>
+    </p>
+    <button id="btn-start" class="big-btn">EMPEZAR LA DESGRACIA</button>
+    <button id="btn-dice-mode" class="big-btn dice-mode-btn">🎲 MODO DADO — CRÓNICA RANDOM</button>
+    <div class="intro-bilis" id="intro-bilis">💵 <b id="intro-bilis-count">0</b> BILIS acumulados</div>
+    <div class="intro-secondary">
+      <button id="btn-skilltree" class="secondary-btn">🌲 ÁRBOL DE HABILIDADES</button>
+      <button id="btn-profile" class="secondary-btn">📂 PERFIL / LOGROS</button>
+    </div>
+    <p class="version">v0.2 — Hecho con bilis y rencor</p>
+  </div>
+</section>
+
+<!-- SCREEN: PROFILE -->
+<section id="screen-profile" class="screen">
+  <div class="profile-wrap">
+    <header class="profile-header">
+      <button id="btn-profile-back" class="back-btn">← VOLVER</button>
+      <h2 class="profile-title">PERFIL DEL FRACASADO</h2>
+      <div class="profile-streak">
+        <span class="ps-label">Muertes acumuladas</span>
+        <span class="ps-num" id="profile-streak">0</span>
+      </div>
+    </header>
+
+    <nav class="profile-tabs">
+      <button class="ptab active" data-tab="logros">🏆 Logros</button>
+      <button class="ptab" data-tab="stats">📊 Stats</button>
+      <button class="ptab" data-tab="hall">💀 Hall of Shame</button>
+      <button class="ptab" data-tab="perlas">💎 Perlas</button>
+      <button class="ptab" data-tab="quotes">💬 Frases</button>
+      <button class="ptab" data-tab="unlocks">🔓 Desbloqueables</button>
+      <button class="ptab" data-tab="modes">⚙ Modos</button>
+    </nav>
+
+    <div class="profile-content">
+      <div class="ptab-content active" id="ptab-logros"></div>
+      <div class="ptab-content" id="ptab-stats"></div>
+      <div class="ptab-content" id="ptab-hall"></div>
+      <div class="ptab-content" id="ptab-perlas"></div>
+      <div class="ptab-content" id="ptab-quotes"></div>
+      <div class="ptab-content" id="ptab-unlocks"></div>
+      <div class="ptab-content" id="ptab-modes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN: DICE MODE -->
+<section id="screen-dice-mode" class="screen"></section>
+
+<!-- SCREEN: SKILL TREE -->
+<section id="screen-skilltree" class="screen">
+  <div class="skilltree-wrap">
+    <header class="profile-header">
+      <button id="btn-skilltree-back" class="back-btn">← VOLVER</button>
+      <h2 class="profile-title">🌲 ÁRBOL DE HABILIDADES</h2>
+      <div class="profile-streak">
+        <span class="ps-label">Bilis disponibles</span>
+        <span class="ps-num" id="skilltree-bilis">0</span>
+      </div>
+    </header>
+    <p class="select-sub">Gastá tus bilis en mejoras permanentes que se aplican a cada nuevo personaje.</p>
+    <div id="skilltree-grid" class="ach-grid"></div>
+  </div>
+</section>
+
+<!-- SCREEN: WIN -->
+<section id="screen-win" class="screen">
+  <div class="win-box">
+    <div class="win-confetti">🎊 ✨ 🎉</div>
+    <h2 class="win-title">¡LEYENDA DEL BARRIO!</h2>
+    <p class="win-narrative" id="win-narrative">—</p>
+    <div class="win-stats" id="win-stats"></div>
+    <div class="win-reward">💵 +500 BILIS</div>
+    <button id="btn-win-continue" class="big-btn">OTRA LEYENDA</button>
+  </div>
+</section>
+
+<!-- SCREEN: SELECT -->
+<section id="screen-select" class="screen">
+  <div class="select-box">
+    <h2 class="select-title">ELEGÍ TU POBRE DIABLO</h2>
+    <p class="select-sub">Tres opciones. Todos van a morir mal. La diferencia: cuánto tardan.</p>
+    <div class="select-toggles">
+      <button class="stoggle active" data-mode="random">🎲 Random</button>
+      <button class="stoggle" data-mode="legendary">⭐ Legendarios</button>
+    </div>
+    <div class="char-cards" id="char-cards"></div>
+    <button id="btn-reroll" class="reroll-btn">🎲 GENERAR OTROS TRES</button>
+  </div>
+</section>
+
+<!-- SCREEN: GAME -->
+<section id="screen-game" class="screen">
+  <header class="game-header">
+    <div class="header-cell">
+      <span class="label">Días vivo</span>
+      <span class="value" id="hud-days">0</span>
+    </div>
+    <div class="header-cell">
+      <span class="label">Decisiones</span>
+      <span class="value" id="hud-choices">0</span>
+    </div>
+    <div class="header-cell">
+      <span class="label">Traumas</span>
+      <span class="value" id="hud-traumas">0</span>
+    </div>
+    <div class="header-cell record">
+      <span class="label">Récord</span>
+      <span class="value" id="hud-record">—</span>
+    </div>
+    <div class="header-cell bilis-hud">
+      <span class="label">Bilis</span>
+      <span class="value" id="hud-bilis">0</span>
+    </div>
+    <div class="header-cell combo-hud" id="combo-hud" hidden>
+      <span class="label">🔥 Combo</span>
+      <span class="value" id="hud-combo">x1</span>
+    </div>
+    <button id="btn-mute" class="mute-btn" title="Silenciar/Activar sonido">🔊</button>
+  </header>
+
+  <main class="game-grid">
+
+    <aside class="left-panel">
+      <div id="avatar-container" class="avatar-frame"></div>
+
+      <div class="id-card">
+        <div class="id-name" id="char-name">—</div>
+        <div class="id-meta">
+          <span id="char-age">—</span> años · <span id="char-profession">—</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-icon">❤</span>
+          <div class="bar"><div class="bar-fill health" id="bar-health"></div></div>
+          <span class="stat-val" id="stat-health">100</span>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">🧠</span>
+          <div class="bar"><div class="bar-fill sanity" id="bar-sanity"></div></div>
+          <span class="stat-val" id="stat-sanity">100</span>
+        </div>
+        <div class="stat money-stat">
+          <span class="stat-icon">💰</span>
+          <span class="stat-val" id="stat-money">$0</span>
+        </div>
+        <div class="stat luck-stat">
+          <span class="stat-icon">🍀</span>
+          <span class="stat-val" id="stat-luck">10</span>
+        </div>
+      </div>
+
+      <details class="defects">
+        <summary>Defectos &amp; habilidades</summary>
+        <div class="defect-group">
+          <strong>Físicos</strong>
+          <ul id="list-physical"></ul>
+        </div>
+        <div class="defect-group">
+          <strong>Mentales</strong>
+          <ul id="list-mental"></ul>
+        </div>
+        <div class="defect-group">
+          <strong>Habilidades</strong>
+          <ul id="list-skills"></ul>
+        </div>
+      </details>
+
+      <div class="traumas">
+        <div class="traumas-label">Traumas acumulados:</div>
+        <ul id="list-traumas"></ul>
+      </div>
+
+      <div class="flags" id="flags-box" hidden>
+        <div class="flags-label">⚠ Está en problemas:</div>
+        <ul id="list-flags"></ul>
+      </div>
+
+      <div class="objectives-box" id="objectives-box">
+        <div class="obj-label">🎯 Objetivos:</div>
+        <ul id="list-objectives"></ul>
+      </div>
+
+      <div class="inventory-box" id="inventory-box" hidden>
+        <div class="inv-label">🎒 Inventario:</div>
+        <div id="list-inventory"></div>
+      </div>
+
+      <div class="synergies-container" id="synergies-container"></div>
+    </aside>
+
+    <section class="right-panel">
+      <div class="scenario-card" id="scenario-card">
+        <div class="scenario-num">Escena #<span id="scene-num">1</span></div>
+        <p class="scenario-text" id="scenario-text">…</p>
+      </div>
+
+      <div class="options" id="options-container">
+        <!-- Botones inyectados dinámicamente -->
+      </div>
+
+      <div class="consequence" id="consequence-box" hidden>
+        <div class="consequence-label">Resultado:</div>
+        <p class="consequence-text" id="consequence-text">—</p>
+        <button id="btn-next" class="next-btn">SEGUIR HUNDIÉNDOSE →</button>
+      </div>
+
+      <details class="log">
+        <summary>Historial de la desgracia</summary>
+        <ol id="log-list"></ol>
+      </details>
+    </section>
+
+  </main>
+</section>
+
+<!-- SCREEN: DEATH -->
+<section id="screen-death" class="screen">
+  <div class="death-box">
+    <div class="death-skull">☠</div>
+    <h2 class="death-title">FIN</h2>
+    <p class="death-narrative" id="death-narrative">—</p>
+
+    <div class="death-stats">
+      <div class="ds-row"><span>Nombre</span><span id="death-name">—</span></div>
+      <div class="ds-row"><span>Edad al morir</span><span id="death-age">—</span></div>
+      <div class="ds-row"><span>Profesión</span><span id="death-prof">—</span></div>
+      <div class="ds-row"><span>Días vivido</span><span id="death-days">—</span></div>
+      <div class="ds-row"><span>Decisiones lamentables</span><span id="death-choices">—</span></div>
+      <div class="ds-row"><span>Traumas acumulados</span><span id="death-traumas">—</span></div>
+      <div class="ds-row"><span>Cordura restante</span><span id="death-sanity">—</span></div>
+      <div class="ds-row"><span>Causa</span><span id="death-cause">—</span></div>
+    </div>
+
+    <div class="mockery" id="mockery-box">
+      <div class="mockery-label">Comentario del narrador:</div>
+      <p class="mockery-text" id="mockery-text">—</p>
+    </div>
+
+    <div class="fake-stats" id="fake-stats-box">
+      <div class="fake-stats-label">Stats de la comunidad:</div>
+      <ul id="fake-stats-list"></ul>
+    </div>
+
+    <div class="streak-card" id="streak-card">
+      <pre id="streak-text">—</pre>
+      <button id="btn-copy-streak" class="share-btn">📋 COPIAR CARD</button>
+    </div>
+
+    <div class="highscores-box">
+      <h3>Hall of Shame</h3>
+      <ol id="highscores-list"></ol>
+    </div>
+
+    <div class="share-row">
+      <button id="btn-share" class="share-btn" title="Compartir partida">📤 COMPARTIR</button>
+      <button id="btn-download" class="share-btn" title="Descargar imagen">💾 IMAGEN</button>
+      <button id="btn-copy" class="share-btn" title="Copiar resumen">📋 COPIAR</button>
+    </div>
+
+    <div class="bilis-earned" id="bilis-earned">+0 BILIS</div>
+
+    <div class="death-bio-section">
+      <h3 class="death-bio-title">📖 CRÓNICA COMPLETA DE SU VIDA</h3>
+      <div class="dm-bio-tabs">
+        <button class="dm-bio-tab active" data-len="medium">📄 Versión media</button>
+        <button class="dm-bio-tab" data-len="long">📖 Versión larga</button>
+      </div>
+      <div class="dm-bio-content" id="death-bio-content"></div>
+      <button id="btn-save-bio" class="share-btn">💾 GUARDAR HISTORIA (.txt)</button>
+    </div>
+
+    <button id="btn-restart" class="big-btn">💀 OTRO POBRE DIABLO →</button>
+  </div>
+</section>
+
+<!-- html2canvas (para screenshot del death screen) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- Three.js (para dado 3D del modo dado) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- Scripts -->
+<script src="js/data.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/character.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/seasonal.js"></script>
+<script src="js/scenarios.js"></script>
+<script src="js/consequences.js"></script>
+<script src="js/deaths.js"></script>
+<script src="js/mockery.js"></script>
+<script src="js/perlas.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/legacy.js"></script>
+<script src="js/legendary.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/share.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/combat-ui.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/biography.js"></script>
+<script src="js/dice-3d.js"></script>
+<script src="js/dice-mode.js"></script>
+<script src="js/profile-ui.js"></script>
+<script src="js/game.js"></script>
+
+</body>
+</html>
